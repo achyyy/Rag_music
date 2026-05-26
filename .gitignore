@@ -1,0 +1,84 @@
+# Sensitive data & credentials
+.env
+.env.*
+*.env
+secrets.json
+local_settings.py
+*.pem
+*.key
+*.pub
+*.pfx
+*.p12
+*.crt
+*.der
+
+# Databases
+db.sqlite3
+db.sqlite3-journal
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.dump
+
+# Python Cache & Packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+parts/
+bin/
+var/
+sdist/
+develop-eggs/
+downloads/
+lib/
+lib64/
+include/
+scons/
+*.manifest
+*.spec
+
+# Django specific
+staticfiles/
+media/
+*.log
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+
+# OS metadata
+Thumbs.db
+.DS_Store
+desktop.ini
+ehthumbs.db
+
+# Project-specific / ChromaDB / Cache
+chroma_data/
+temp_audio/
+.chroma/
+
+# Temporary / Test files
+test_agent.py
+test_*.py.bak

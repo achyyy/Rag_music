@@ -1,0 +1,280 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Harmonic Discovery Engine — AI-powered playlist generation with music theory insights.">
+    <title>Harmonic Discovery Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+</head>
+<body>
+
+<!-- Hidden audio engine — shared by mini + full player -->
+<audio id="audio-engine" preload="none"></audio>
+
+<div class="app">
+
+    <!-- ══ Sidebar ══ -->
+    <aside class="sidebar" id="sidebar">
+        <button class="sidebar-toggle" id="sidebar-toggle" title="Toggle sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active" id="nav-home" title="Home">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <span class="nav-label">Home</span>
+            </button>
+
+            <button class="nav-item" id="nav-settings" title="Settings">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                <span class="nav-label">Settings</span>
+            </button>
+
+            <!-- Theme Toggle -->
+            <button class="nav-item" id="theme-toggle" title="Toggle Theme">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <span class="nav-label">Toggle Theme</span>
+            </button>
+        </nav>
+    </aside>
+
+    <!-- ══ Main ══ -->
+    <div class="main-content">
+
+        <!-- Top: Prompt bar -->
+        <header class="top-bar">
+            <form class="prompt-form" id="chat-form">
+                <div class="prompt-wrap">
+                    <svg class="prompt-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z" opacity="0"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input
+                        type="text"
+                        id="chat-input"
+                        placeholder="Describe your vibe… e.g. melancholic indie rock at 3am"
+                        autocomplete="off"
+                    >
+                    <button type="submit" id="send-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+            <p class="ai-response" id="ai-response"></p>
+        </header>
+
+        <!-- Scrollable content -->
+        <div class="content-area" id="content-area">
+            <div class="section-header hidden" id="section-header">
+                <h2 class="section-title">Harmonic Playlist</h2>
+                <button class="export-pill" id="export-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                    Export to YouTube
+                </button>
+            </div>
+
+            <div class="song-grid" id="playlist-container">
+                <div class="empty-state" id="empty-state">
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <path d="M9 18V5l12-2v13"/>
+                        <circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                    </svg>
+                    <p>Enter a mood above to generate your harmonic playlist</p>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /main-content -->
+</div><!-- /app -->
+
+
+<!-- ══ Mini Player (fixed bottom) ══ -->
+<div class="mini-player" id="mini-player">
+
+    <div class="mini-left" id="mini-expand-trigger">
+        <div class="mini-art-wrap">
+            <img class="mini-art" id="mini-art" src="" alt="">
+            <div class="mini-art-placeholder" id="mini-art-placeholder">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                </svg>
+            </div>
+        </div>
+        <div class="mini-track">
+            <span class="mini-title" id="mini-title">Nothing playing</span>
+            <span class="mini-artist" id="mini-artist">Select a track above</span>
+        </div>
+    </div>
+
+    <div class="mini-center">
+        <div class="mini-controls-row">
+            <button class="ctrl-btn" id="prev-btn" title="Previous">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+            </button>
+            <button class="ctrl-btn ctrl-play-btn" id="play-pause-btn" title="Play / Pause">
+                <svg class="icon-play" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <svg class="icon-pause hidden" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button class="ctrl-btn" id="next-btn" title="Next">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
+            </button>
+        </div>
+        <div class="mini-progress-row">
+            <span class="time-label" id="current-time">0:00</span>
+            <input type="range" class="prog-slider" id="progress-bar" min="0" max="100" value="0" step="0.1">
+            <span class="time-label" id="total-time">0:30</span>
+        </div>
+    </div>
+
+    <div class="mini-right">
+        <button class="ctrl-btn heart-btn" id="like-btn" title="Like">
+            <svg class="icon-heart-empty" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <svg class="icon-heart-filled hidden" width="17" height="17" viewBox="0 0 24 24" fill="#ff4d6d" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <div class="volume-wrap">
+            <svg class="vol-icon" id="vol-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+            </svg>
+            <input type="range" class="vol-slider" id="volume-slider" min="0" max="100" value="80">
+        </div>
+    </div>
+
+</div><!-- /mini-player -->
+
+
+<!-- ══ Full Player Overlay (slides up) ══ -->
+<div class="full-player" id="full-player">
+    <div class="full-inner">
+
+        <!-- Close -->
+        <button class="full-close" id="close-full-player" title="Close">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        </button>
+
+        <div class="full-body">
+
+            <!-- LEFT: Art + Controls -->
+            <div class="full-left">
+                <div class="full-art-wrap">
+                    <img class="full-art" id="full-art" src="" alt="">
+                    <div class="full-art-bg" id="full-art-placeholder">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.15">
+                            <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="full-track">
+                    <h2 class="full-title" id="full-title">Track Title</h2>
+                    <p class="full-artist" id="full-artist">Artist Name</p>
+                </div>
+
+                <div class="full-prog-wrap">
+                    <input type="range" class="prog-slider full-prog-slider" id="full-progress-bar" min="0" max="100" value="0" step="0.1">
+                    <div class="full-times">
+                        <span id="full-current-time">0:00</span>
+                        <span id="full-total-time">0:30</span>
+                    </div>
+                </div>
+
+                <div class="full-controls">
+                    <button class="ctrl-btn heart-btn" id="full-like-btn" title="Like">
+                        <svg class="icon-heart-empty" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                        <svg class="icon-heart-filled hidden" width="20" height="20" viewBox="0 0 24 24" fill="#ff4d6d" stroke="none"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </button>
+                    <button class="ctrl-btn" id="full-prev-btn">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                    </button>
+                    <button class="ctrl-btn ctrl-play-btn ctrl-play-lg" id="full-play-pause-btn">
+                        <svg class="icon-play" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        <svg class="icon-pause hidden" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    </button>
+                    <button class="ctrl-btn" id="full-next-btn">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- DIVIDER -->
+            <div class="full-divider"></div>
+
+            <!-- RIGHT: Tutor Panel -->
+            <div class="full-right">
+
+                <!-- Initial prompt -->
+                <div class="tutor-init" id="tutor-init">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.3">
+                        <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <p class="tutor-hint">Unlock the music theory behind this track</p>
+                    <button class="tutor-ask-btn" id="tutor-btn">Ask the Tutor</button>
+                </div>
+
+                <!-- Loading -->
+                <div class="tutor-loading-wrap hidden" id="tutor-loading">
+                    <div class="apple-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <p class="tutor-loading-label">Analyzing audio…</p>
+                </div>
+
+                <!-- Results -->
+                <div class="tutor-results hidden" id="tutor-panel">
+                    <div class="tutor-block">
+                        <span class="tutor-tag">SCALE</span>
+                        <p class="tutor-val" id="tutor-scale">—</p>
+                    </div>
+                    <div class="tutor-block">
+                        <span class="tutor-tag">CHORD PROGRESSION</span>
+                        <div class="chord-badges" id="chord-badges"></div>
+                    </div>
+                    <div class="tutor-block">
+                        <span class="tutor-tag">WHY IT WORKS</span>
+                        <p class="tutor-val tutor-explanation" id="tutor-explanation">—</p>
+                    </div>
+                    <div class="tutor-block">
+                        <span class="tutor-tag">PRACTICE TIP</span>
+                        <p class="tutor-val" id="tutor-tips">—</p>
+                    </div>
+                    <div class="tutor-block">
+                        <span class="tutor-tag">FRETBOARD</span>
+                        <div class="fretboard-container" id="fretboard-container"></div>
+                    </div>
+                </div>
+
+            </div><!-- /full-right -->
+        </div><!-- /full-body -->
+    </div><!-- /full-inner -->
+</div><!-- /full-player -->
+
+<script src="{% static 'js/app.js' %}?v=2"></script>
+</body>
+</html>
